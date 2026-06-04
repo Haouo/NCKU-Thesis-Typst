@@ -14,6 +14,12 @@ BASELINE_PAGES_DIR = $(BASELINE_DIR)/pages
 CURRENT_DIR = $(BUILD_DIR)/visual-current
 CURRENT_PAGES_DIR = $(CURRENT_DIR)/pages
 
+# source files used as prerequisites so unchanged builds are skipped
+PACKAGE_FILES = lib.typ typst.toml thumbnail.png LICENSE README.md
+PACKAGE_SRC := $(PACKAGE_FILES) $(shell find assets layouts pages utils -type f)
+TEMPLATE_SRC := $(shell find template -type f)
+PACKAGE_STAMP = $(BUILD_DIR)/package.stamp
+
 all: compile
 
 .PHONY: all compile compile-preview watch prepare-local-package compile-local format-check check render-baseline render-current visual-check
@@ -27,14 +33,19 @@ watch: prepare-local-package
 	mkdir -p $(BUILD_DIR)
 	typst watch --root $(ROOT_DIR) --font-path $(FONT_DIR) --package-path $(PACKAGE_ROOT) $(TEMPLATE_MAIN) $(LOCAL_PDF)
 
-prepare-local-package:
+$(PACKAGE_STAMP): $(PACKAGE_SRC)
 	rm -rf $(LOCAL_PACKAGE_DIR)
 	mkdir -p $(LOCAL_PACKAGE_DIR)
-	cp -a assets layouts pages utils lib.typ typst.toml thumbnail.png LICENSE README.md $(LOCAL_PACKAGE_DIR)/
+	cp -a assets layouts pages utils $(PACKAGE_FILES) $(LOCAL_PACKAGE_DIR)/
+	touch $(PACKAGE_STAMP)
 
-compile-local: prepare-local-package
+prepare-local-package: $(PACKAGE_STAMP)
+
+$(LOCAL_PDF): $(PACKAGE_STAMP) $(TEMPLATE_SRC)
 	mkdir -p $(BUILD_DIR)
 	typst compile --root $(ROOT_DIR) --font-path $(FONT_DIR) --package-path $(PACKAGE_ROOT) $(TEMPLATE_MAIN) $(LOCAL_PDF)
+
+compile-local: $(LOCAL_PDF)
 
 format-check:
 	typstyle --check .

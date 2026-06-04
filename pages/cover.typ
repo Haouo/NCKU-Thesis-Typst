@@ -1,5 +1,5 @@
 #let make-cover(
-  degree: (master: true, doctor: false),
+  degree: "master",
   institute: "Department of Computer Science and Informantion Engineering",
   title: (
     en: "A Thesis/Dissertation Template written in Typst for National Cheng Kung University",
@@ -11,17 +11,8 @@
     (en: "Dr. Ha Ha Lin", zh-tw: "林哈哈 博士"),
     (en: "Dr. Ha Ha Wang", zh-tw: "王哈哈 博士"),
   ),
-  date: none,
+  date: datetime.today().display(),
 ) = {
-  // checking degree
-  assert(
-    (
-      (degree.master and (not degree.doctor))
-        or (degree.doctor and (not degree.master))
-    ), // XOR logic
-    message: "Wrong degree configuration!",
-  )
-
   // set page margin
   set page(
     numbering: none,
@@ -38,7 +29,7 @@
       text(size: 25pt)[#institute],
       v(1cm),
       text(size: 25pt)[
-        #if degree.master {
+        #if degree == "master" {
           [Master Thesis]
         } else {
           [Doctoral Dissertation]
@@ -132,10 +123,9 @@
     )
     // intentionally left vertical space
     #v(5em)
-    // date
-    #text(size: 17pt)[#if date == none { datetime.today().display() } else {
-      date
-    }]
+    // date (already resolved by normalize-metadata; the parameter default
+    // covers standalone usage)
+    #text(size: 17pt)[#date]
   ]
 
   // ensure page-break

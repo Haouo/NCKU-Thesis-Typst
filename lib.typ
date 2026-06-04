@@ -37,6 +37,10 @@
     #show: begin-of-roman-page-num
 
     #if abstract-zh-tw != none {
+      assert(
+        "body" in abstract-zh-tw,
+        message: "abstract-zh-tw must contain a \"body\" field",
+      )
       make-abstract-zh-tw(
         keywords: abstract-zh-tw.at("keywords", default: ()),
         abstract-zh-tw.body,
@@ -44,6 +48,10 @@
     }
 
     #if abstract-en != none {
+      assert(
+        "body" in abstract-en,
+        message: "abstract-en must contain a \"body\" field",
+      )
       make-abstract-en(
         keywords: abstract-en.at("keywords", default: ()),
         abstract-en.body,
@@ -51,6 +59,10 @@
     }
 
     #if extended-abstract != none {
+      assert(
+        "body" in extended-abstract,
+        message: "extended-abstract must contain a \"body\" field",
+      )
       extended-abstract-en(
         title-en: metadata.title.en,
         institute: metadata.institute,
@@ -75,9 +87,7 @@
     #show: begin-of-arabic-page-num
 
     #[
-      #show: mainmatter-or-appendix.with(
-        mode: (mainmatter: true, appendix: false),
-      )
+      #show: mainmatter-or-appendix.with(mode: "mainmatter")
       #doc
     ]
 
@@ -87,9 +97,7 @@
 
     #if appendix != none {
       [
-        #show: mainmatter-or-appendix.with(
-          mode: (mainmatter: false, appendix: true),
-        )
+        #show: mainmatter-or-appendix.with(mode: "appendix")
         #appendix
       ]
     }

@@ -29,29 +29,22 @@
   }
 }
 
-#let assert-mainmatter-mode(mode) = {
-  assert(
-    (
-      (mode.mainmatter and (not mode.appendix))
-        or (mode.appendix and (not mode.mainmatter))
-    ),
-    message: "You should only chose one mode! mainmatter or appendix",
-  )
-}
-
 #let body-page-header(custom-numbering) = context {
   if not is-chapter-start-page() {
     let level-1-heading-so-far = query(
       heading.where(level: 1).before(here()),
     )
-    let current-chapter-heading = level-1-heading-so-far.last()
 
     // display chapter info on the left
-    smallcaps(
-      custom-numbering(counter(heading).get().at(0))
-        + " "
-        + current-chapter-heading.body,
-    )
+    // (skipped on pages before the first chapter heading)
+    if level-1-heading-so-far.len() > 0 {
+      let current-chapter-heading = level-1-heading-so-far.last()
+      smallcaps(
+        custom-numbering(counter(heading).get().at(0))
+          + " "
+          + current-chapter-heading.body,
+      )
+    }
     // display page number on the right
     h(1fr)
     counter(page).display() // page number
@@ -68,11 +61,14 @@
 /*
  * NOTE: this should be applied to the mainmatter of the thesis/dissertation which excludes the appendix part
  */
-#let mainmatter-or-appendix(mode: (mainmatter: true, appendix: false), doc) = {
-  assert-mainmatter-mode(mode)
+#let mainmatter-or-appendix(mode: "mainmatter", doc) = {
+  assert(
+    mode == "mainmatter" or mode == "appendix",
+    message: "mode must be either \"mainmatter\" or \"appendix\"",
+  )
 
   // chose custom numbering function type according to mode
-  let custom-numbering(..args) = if mode.mainmatter {
+  let custom-numbering(..args) = if mode == "mainmatter" {
     custom-numbering-mainmatter(..args)
   } else { custom-numbering-appendix(..args) }
 

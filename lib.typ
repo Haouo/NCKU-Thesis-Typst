@@ -7,94 +7,91 @@
 #import "pages/acknowledge.typ": make-acknowledge-en, make-acknowledge-zh-tw
 #import "pages/outline.typ": make-outline
 #import "pages/ref.typ": make-ref
-#import "utils/page-numb.typ": begin-of-roman-page-num, begin-of-arabic-page-num
+#import "utils/page-numb.typ": begin-of-arabic-page-num, begin-of-roman-page-num
+#import "utils/metadata.typ": normalize-metadata
 
-#let setup(
-  in-degree: (master: false, doctor: false),
-  in-institute: "",
-  in-student: (en: "", zh-tw: ""),
-  in-advisor: (en: "", zh-tw: ""),
-  in-coadvisor: (), // it should be a list with one or many two-key dicts which is (en: "", zh-tw: "")
-  in-title: (en: "", zh-tw: ""),
-  in-main-lang: (en: false, zh-tw: false),
-  in-date: (en: "", zh-tw: ""),
+#let thesis(
+  metadata: (:),
+  abstract-zh-tw: none,
+  abstract-en: none,
+  extended-abstract: none,
+  acknowledgement-zh-tw: none,
+  acknowledgement-en: none,
+  references: none,
+  appendix: none,
+  doc,
 ) = {
-  // assertions
-  assert(
-    in-degree.master or in-degree.doctor,
-    message: "You should set degree correctly!",
-  )
-  assert(in-institute != "", message: "You should set institute correctly!")
-  assert(
-    in-student.en != "" and in-student.zh-tw != "",
-    message: "You should set student name correctly!",
-  )
-  assert(
-    in-advisor.en != "" and in-advisor.zh-tw != "",
-    message: "You should set advisor name correctly!",
-  )
-  assert(
-    in-title.en != "" and in-title.zh-tw != "",
-    message: "You should set title of the thesis/dissertation correctly!",
-  )
-  assert(
-    in-main-lang.en or in-main-lang.zh-tw,
-    message: "You should set the main language type correctly!",
-  )
-  // return functions the author need
-  return (
-    // NOTE: pages
-    make-cover: () => {
-      make-cover(
-        degree: in-degree,
-        institute: in-institute,
-        title: in-title,
-        student: in-student,
-        advisor: in-advisor,
-        coadvisor: in-coadvisor,
+  let metadata = normalize-metadata(metadata)
+
+  whole(main-lang: metadata.main-lang)[
+    #make-cover(
+      degree: metadata.degree,
+      institute: metadata.institute,
+      title: metadata.title,
+      student: metadata.student,
+      advisor: metadata.advisor,
+      coadvisor: metadata.coadvisor,
+      date: metadata.date,
+    )
+
+    #show: begin-of-roman-page-num
+
+    #if abstract-zh-tw != none {
+      make-abstract-zh-tw(
+        keywords: abstract-zh-tw.at("keywords", default: ()),
+        abstract-zh-tw.body,
       )
-    },
-    make-abstract-en: (keywords: (), doc) => {
-      make-abstract-en(keywords: keywords, doc)
-    },
-    make-abstract-zh-tw: (keywords: (), doc) => {
-      make-abstract-zh-tw(keywords: keywords, doc)
-    },
-    make-acknowledge-en: doc => {
-      make-acknowledge-en(doc)
-    },
-    make-acknowledge-zh-tw: doc => {
-      make-acknowledge-zh-tw(doc)
-    },
-    make-outline: () => {
-      make-outline()
-    },
-    make-ref: ref => {
-      make-ref(ref: ref)
-    },
-    // NOTE: layouts
-    whole: doc => {
-      whole(main-lang: in-main-lang, doc)
-    },
-    extended-abstract-en: (summary: [], keywords: (), doc) => {
+    }
+
+    #if abstract-en != none {
+      make-abstract-en(
+        keywords: abstract-en.at("keywords", default: ()),
+        abstract-en.body,
+      )
+    }
+
+    #if extended-abstract != none {
       extended-abstract-en(
-        title-en: in-title.en,
-        institute: in-institute,
-        student-en: in-student.en,
-        advisor-en: in-advisor.en,
-        summary: summary,
-        keywords: keywords,
-        doc,
+        title-en: metadata.title.en,
+        institute: metadata.institute,
+        student-en: metadata.student.en,
+        advisor-en: metadata.advisor.en,
+        summary: extended-abstract.at("summary", default: []),
+        keywords: extended-abstract.at("keywords", default: ()),
+        extended-abstract.body,
       )
-    },
-    mainmatter-or-appendix: (mode: (:), doc) => {
-      mainmatter-or-appendix(mode: mode, doc)
-    },
-    begin-of-roman-page-num: doc => {
-      begin-of-roman-page-num(doc)
-    },
-    begin-of-arabic-page-num: doc => {
-      begin-of-arabic-page-num(doc)
-    },
-  )
+    }
+
+    #if acknowledgement-zh-tw != none {
+      make-acknowledge-zh-tw(acknowledgement-zh-tw)
+    }
+
+    #if acknowledgement-en != none {
+      make-acknowledge-en(acknowledgement-en)
+    }
+
+    #make-outline()
+
+    #show: begin-of-arabic-page-num
+
+    #[
+      #show: mainmatter-or-appendix.with(
+        mode: (mainmatter: true, appendix: false),
+      )
+      #doc
+    ]
+
+    #if references != none {
+      make-ref(ref: references)
+    }
+
+    #if appendix != none {
+      [
+        #show: mainmatter-or-appendix.with(
+          mode: (mainmatter: false, appendix: true),
+        )
+        #appendix
+      ]
+    }
+  ]
 }

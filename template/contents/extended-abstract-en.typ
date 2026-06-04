@@ -1,26 +1,24 @@
-#import "../setup.typ": extended-abstract-en
-
 /*
- * Only the SUMMARY section should be wrapped into extended-abstract-en() function
- * ths reason is that the document should generate a rectangle to wrap the summary section
+ * The template wraps only the summary in a rectangle, so the summary and body
+ * are exported separately.
  */
 
-#show: extended-abstract-en.with(
-  summary: [
-    #lorem(100)
+#let extended-abstract-summary = [
+  #lorem(100)
 
-    #lorem(100)
-  ],
-  keywords: ("key1", "key2"),
-)
+  #lorem(100)
+]
 
-= INTRODUCTION
+#let extended-abstract-keywords = ("key1", "key2")
 
-#lorem(50)
+#let extended-abstract-body = [
+  = INTRODUCTION
 
-= MATERIALS AND METHODS
+  #lorem(50)
 
-#lorem(50)
+  = MATERIALS AND METHODS
 
-#pagebreak()
+  #lorem(50)
 
+  #pagebreak()
+]

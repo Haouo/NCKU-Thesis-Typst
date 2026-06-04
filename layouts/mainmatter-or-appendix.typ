@@ -29,17 +29,47 @@
   }
 }
 
+#let assert-mainmatter-mode(mode) = {
+  assert(
+    (
+      (mode.mainmatter and (not mode.appendix))
+        or (mode.appendix and (not mode.mainmatter))
+    ),
+    message: "You should only chose one mode! mainmatter or appendix",
+  )
+}
+
+#let body-page-header(custom-numbering) = context {
+  if not is-chapter-start-page() {
+    let level-1-heading-so-far = query(
+      heading.where(level: 1).before(here()),
+    )
+    let current-chapter-heading = level-1-heading-so-far.last()
+
+    // display chapter info on the left
+    smallcaps(
+      custom-numbering(counter(heading).get().at(0))
+        + " "
+        + current-chapter-heading.body,
+    )
+    // display page number on the right
+    h(1fr)
+    counter(page).display() // page number
+  }
+}
+
+#let body-page-footer() = context {
+  if is-chapter-start-page() {
+    h(1fr)
+    counter(page).display() // page number
+  }
+}
+
 /*
  * NOTE: this should be applied to the mainmatter of the thesis/dissertation which excludes the appendix part
  */
 #let mainmatter-or-appendix(mode: (mainmatter: true, appendix: false), doc) = {
-  // check mode
-  assert(
-    (
-      (mode.mainmatter and (not mode.appendix)) or (mode.appendix and (not mode.mainmatter))
-    ),
-    message: "You should only chose one mode! mainmatter or appendix",
-  )
+  assert-mainmatter-mode(mode)
 
   // chose custom numbering function type according to mode
   let custom-numbering(..args) = if mode.mainmatter {
@@ -49,39 +79,15 @@
   // reset heading counter
   counter(heading).update(0)
 
-  // Set the page numbering to arabic numerals.
-  //
-  // Although we use custom headers and footers to display the page numbers in the body part,
-  // this is still required to show the page numbers in arabic numerals in the outlines.
+  // Although we use custom headers and footers to display the page numbers in
+  // the body part, this is still required to show arabic numerals in outlines.
   set page(
     margin: (top: 23mm, bottom: 35mm, left: 30mm, right: 25mm),
     numbering: "1",
-    header: context {
-      if not is-chapter-start-page() {
-        let level-1-heading-so-far = query(heading.where(level: 1).before(here()))
-        let current-chapter-heading = level-1-heading-so-far.last()
-
-        // smallcaps([Chapter ] + str(current-chapter-number) + ".")
-        // h(0.75em)
-        // smallcaps(current-chapter-heading.body)
-        // display chapter info on the left
-        smallcaps(
-          custom-numbering(counter(heading).get().at(0)) + " " + current-chapter-heading.body,
-        )
-        // display page number on the right
-        h(1fr)
-        counter(page).display() // page number
-      }
-    },
-    footer: context {
-      if is-chapter-start-page() {
-        h(1fr)
-        counter(page).display() // page number
-      }
-    },
+    header: body-page-header(custom-numbering),
+    footer: body-page-footer(),
   )
 
-  // set paragraph
   set par(
     leading: 1.2em,
     first-line-indent: 1em,
@@ -98,14 +104,17 @@
       block(
         width: 100%,
         {
-          let all-prev-headings = query(selector(heading).before(here(), inclusive: false))
+          let all-prev-headings = query(
+            selector(heading).before(here(), inclusive: false),
+          )
           if all-prev-headings.len() > 1 {
             let pre-heading = all-prev-headings.last()
             let is-same-page = (
               pre-heading.location().page() == it.location().page()
             )
             let is-colse = (
-              pre-heading.location().position().y + 65pt >= it.location().position().y
+              pre-heading.location().position().y + 65pt
+                >= it.location().position().y
             )
             if (is-same-page and is-colse) {
               v(-30pt)
@@ -172,4 +181,3 @@
   // display contents
   doc
 }
-

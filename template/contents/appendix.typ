@@ -1,7 +1,3 @@
-#import "../setup.typ": mainmatter-or-appendix
-
-#show: mainmatter-or-appendix.with(mode: (mainmatter: false, appendix: true))
-
 = This is first appendix
 
 #lorem(100)

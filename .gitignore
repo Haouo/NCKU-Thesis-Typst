@@ -1,4 +1,5 @@
 *.pdf
+build/
 .DS_Store
 target/
 .direnv/

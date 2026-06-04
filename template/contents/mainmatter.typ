@@ -1,7 +1,3 @@
-#import "../setup.typ": mainmatter-or-appendix
-
-#show: mainmatter-or-appendix.with(mode: (mainmatter: true, appendix: false))
-
 = This is first chapter
 
 #lorem(50)

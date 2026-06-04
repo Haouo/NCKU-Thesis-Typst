@@ -11,6 +11,7 @@
     (en: "Dr. Ha Ha Lin", zh-tw: "林哈哈 博士"),
     (en: "Dr. Ha Ha Wang", zh-tw: "王哈哈 博士"),
   ),
+  date: none,
 ) = {
   // checking degree
   assert(
@@ -27,7 +28,6 @@
     margin: (top: 23mm, bottom: 30mm, left: 20mm, right: 20mm),
     background: image("../assets/watermark-20160509_v2-a4.svg"),
   )
-
 
   // top of the cover
   align(
@@ -133,7 +133,9 @@
     // intentionally left vertical space
     #v(5em)
     // date
-    #text(size: 17pt)[#datetime.today().display()]
+    #text(size: 17pt)[#if date == none { datetime.today().display() } else {
+      date
+    }]
   ]
 
   // ensure page-break

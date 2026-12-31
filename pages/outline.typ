@@ -14,22 +14,31 @@
       it
       v(0.8cm)
     }
+    set heading(outlined: true)
     it
   }
 
-  // the intention of the invisible level 1 heading is to
-  // make the outline itself appear on the outline
-  [
-    #show heading: none
-    = Table of Contents
-  ]
-  outline(title: [Table of Contents], indent: auto)
+  // Table of Contents
+  {
+    show outline.entry.where(level: 1): it => {
+      let target = it.element
+      if target.func() != heading or target.numbering == none {
+        return it
+      }
+      let supplement = target.supplement
+      if supplement not in ([Chapter], [Appendix]) {
+        return it
+      }
+
+      let destination = target.location()
+      link(destination, it.indented([#supplement #it.prefix()], it.inner()))
+    }
+
+    outline(title: [Table of Contents], indent: auto)
+  }
   pagebreak()
 
-  [
-    #show heading: none
-    = List of Table
-  ]
+  // List of Tables
   outline(
     indent: auto,
     title: [List of Tables],
@@ -37,10 +46,7 @@
   )
   pagebreak()
 
-  [
-    #show heading: none
-    = List of Figures
-  ]
+  // List of Figures
   outline(
     indent: auto,
     title: [List of Figures],
@@ -48,4 +54,3 @@
   )
   pagebreak()
 }
-

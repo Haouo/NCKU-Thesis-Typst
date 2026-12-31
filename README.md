@@ -111,6 +111,10 @@ make compile-preview
 make check
 ```
 
+## 真實論文壓力測試
+
+`task compile-kingmaker` 會用本地模板重排 [Kingmaker](examples/kingmaker/README.md)，輸出 `build/kingmaker.pdf`。這是獨立測例，不會取代發給學生的範例，也不會打包到 Typst Universe。
+
 ## 視覺回歸檢查
 
 重構時的最高原則是：PDF 看起來不可以變。

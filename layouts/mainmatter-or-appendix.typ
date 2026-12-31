@@ -13,23 +13,7 @@
   )
 }
 
-// define custom numbering function
-#let custom-numbering-mainmatter(..args) = {
-  if args.pos().len() == 1 {
-    "Chapter " + str(args.pos().at(0)) + "."
-  } else {
-    numbering("1.1.1.", ..args)
-  }
-}
-#let custom-numbering-appendix(..args) = {
-  if args.pos().len() == 1 {
-    "Appendix " + numbering("A", args.pos().at(0)) + "."
-  } else {
-    numbering("A.1.1.", ..args)
-  }
-}
-
-#let body-page-header(custom-numbering) = context {
+#let body-page-header(prefix: "") = context {
   if not is-chapter-start-page() {
     let level-1-heading-so-far = query(
       heading.where(level: 1).before(here()),
@@ -39,11 +23,15 @@
     // (skipped on pages before the first chapter heading)
     if level-1-heading-so-far.len() > 0 {
       let current-chapter-heading = level-1-heading-so-far.last()
-      smallcaps(
-        custom-numbering(counter(heading).get().at(0))
-          + " "
-          + current-chapter-heading.body,
-      )
+      if current-chapter-heading.numbering == none {
+        smallcaps(current-chapter-heading.body)
+      } else {
+        let number = counter(heading).display(
+          current-chapter-heading.numbering,
+          at: current-chapter-heading.location(),
+        )
+        smallcaps[#prefix #number. #current-chapter-heading.body]
+      }
     }
     // display page number on the right
     h(1fr)
@@ -67,10 +55,8 @@
     message: "mode must be either \"mainmatter\" or \"appendix\"",
   )
 
-  // chose custom numbering function type according to mode
-  let custom-numbering(..args) = if mode == "mainmatter" {
-    custom-numbering-mainmatter(..args)
-  } else { custom-numbering-appendix(..args) }
+  let is-appendix = mode == "appendix"
+  let prefix = if is-appendix { "Appendix" } else { "Chapter" }
 
   // reset heading counter
   counter(heading).update(0)
@@ -80,7 +66,7 @@
   set page(
     margin: (top: 23mm, bottom: 35mm, left: 30mm, right: 25mm),
     numbering: "1",
-    header: body-page-header(custom-numbering),
+    header: body-page-header(prefix: prefix),
     footer: body-page-footer(),
   )
 
@@ -90,89 +76,32 @@
     linebreaks: "optimized",
   )
 
-  set heading(numbering: custom-numbering)
+  set heading(numbering: if is-appendix { "A.1.1" } else { "1.1.1" })
+  show heading.where(level: 1): set heading(supplement: prefix)
 
-  // NOTE: heading rule 1 -> apply to all headings except for level-1 heading
   show heading: it => {
-    if (it.level > 1) {
-      set text(size: 14pt)
-      v(0.75cm)
-      block(
-        width: 100%,
-        {
-          let all-prev-headings = query(
-            selector(heading).before(here(), inclusive: false),
-          )
-          if all-prev-headings.len() > 1 {
-            let pre-heading = all-prev-headings.last()
-            let is-same-page = (
-              pre-heading.location().page() == it.location().page()
-            )
-            let is-colse = (
-              pre-heading.location().position().y + 65pt
-                >= it.location().position().y
-            )
-            if (is-same-page and is-colse) {
-              v(-30pt)
-            }
-          }
-          set par(justify: false)
-          grid(
-            columns: 2,
-            gutter: 1em,
-            counter(heading).display(it.numbering), it.body,
-          )
-          v(1em)
-        },
-      )
-    }
-  }
-
-  // NOTE: heading rule 2 -> apply to all level-1 headings
-  show heading.where(level: 1): it => {
-    // Start a chapter on a new page unless it's the 1st chapter,
-    // in which case it is already on a new page.
-    if counter(heading).get().at(0) != 1 {
-      pagebreak()
-    }
-
-    // Do not justify top-level headings, which have a large font.
     set par(justify: false)
 
-    if it.numbering == none {
-      // Show the body of the heading.
-      block(
-        width: 100%,
-        {
-          set text(size: 24pt)
-          v(1.5em)
-          it.body
-          v(1em)
-        },
-      )
+    if it.level > 1 {
+      set text(size: 14pt)
+      set block(above: 0.75cm, below: 1em)
+      it
     } else {
-      // Show "Chapter n" and the body of the heading on 2 separate lines.
-      align(
-        center,
-        block(
-          width: 100%,
-          {
-            set text(size: 21pt)
-            text(counter(heading).display(it.numbering))
-            linebreak()
-            it.body
-            v(1.2cm)
-          },
-        ),
-      )
+      pagebreak(weak: true)
+
+      if it.numbering == none {
+        set text(size: 24pt)
+        block(width: 100%, below: 1em)[#it.body]
+      } else {
+        set text(size: 21pt)
+        align(center, block(width: 100%, below: 1.2cm)[
+          #prefix #counter(heading).display(it.numbering, at: it.location())
+          #linebreak()
+          #it.body
+        ])
+      }
     }
   }
-
-  // WARN: the order of heading-rule-1 and heading-rule-2 is important
-  // WARN: this is because that the first rule only redering all heading except for level-1
-  // WARN: then the seoncd rule renders the level-1 headings
-  // WARN: swaping of the order will make the rendering rule of level-1 headings be overwritten
-  // WARN: which makes level-1 headings disapper
 
   // display contents
   doc

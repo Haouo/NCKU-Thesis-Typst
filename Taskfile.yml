@@ -39,6 +39,12 @@ tasks:
     cmds:
       - typst compile {{.LOCAL_ARGS}} "{{.TEMPLATE_MAIN}}" "{{.LOCAL_PDF}}"
 
+  compile-kingmaker:
+    desc: Compile the Kingmaker pressure test against this checkout
+    cmds:
+      - mkdir -p "{{.BUILD_DIR}}"
+      - typst compile {{.PROJECT_ARGS}} examples/kingmaker/main.typ "{{.BUILD_DIR}}/kingmaker.pdf"
+
   compile-preview:
     desc: Compile the example against the published package
     cmds:

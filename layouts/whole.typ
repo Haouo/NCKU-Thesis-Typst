@@ -23,7 +23,7 @@
     region: if main-lang == "zh-tw" { "tw" } else { none },
   )
 
-  // make objects with "invisible" lebel be hidden
+  // make objects with "invisible" label be hidden
   show label("invisible"): it => {}
 
   // display the content

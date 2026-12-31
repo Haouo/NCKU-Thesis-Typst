@@ -1,0 +1,43 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          persist-credentials: false
+
+      - uses: go-task/setup-task@70f2430ad412f838533de8c0515c749ffb2b8bd3 # v1
+        with:
+          version: '3.55.0'
+
+      - uses: typst-community/setup-typst@48aeee7543d37f01afd1ffb27307dc277387ba13 # v4
+        with:
+          typst-version: '0.15.1'
+
+      - name: Install Tinymist
+        run: |
+          mkdir -p "$RUNNER_TEMP/tinymist-bin"
+          cd "$RUNNER_TEMP/tinymist-bin"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/Myriad-Dreamin/tinymist/releases/download/v0.15.14/tinymist-linux-x64 \
+            --output tinymist
+          echo '703486bbe46564b376f52ea8189affdae8d78ddb2d9620461d708b3a9bba43cb  tinymist' | sha256sum --check
+          chmod +x tinymist
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Lint package and example
+        run: task lint
+
+      - name: Compile example
+        run: task compile-local

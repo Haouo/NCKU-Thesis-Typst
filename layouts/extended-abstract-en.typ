@@ -1,8 +1,8 @@
 #let extended-abstract-en(
   title-en: "A Thesis/Dissertation Template written in Typst for National Cheng Kung University",
-  institute: "Department of Electrical Engineering",
-  student-en: "Chun-Hao Chang",
-  advisor-en: "Chia-Chi Tsai",
+  institute: "Placeholder",
+  student-en: "Placeholder",
+  advisor-en: "Placeholder",
   summary: none,
   keywords: (),
   doc,

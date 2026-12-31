@@ -1,5 +1,6 @@
 *.pdf
 build/
+.task/
 .DS_Store
 target/
 .direnv/

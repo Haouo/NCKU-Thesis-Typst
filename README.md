@@ -83,6 +83,10 @@ NCKU Thesis/Dissertation Template in Typst.
 
 ## 本地開發
 
+可用 `make` 或 [Task](https://taskfile.dev/)。例如，`make compile` 和 `task compile` 都會編譯本地原始碼；`task --list` 可列出其他工作。
+
+GitHub Actions 會執行 `task lint`（Tinymist）和 `task compile-local`（Typst），不會上傳 PDF。`task check` 本地另外執行 `typstyle` 格式檢查。
+
 編譯目前 repo 的本地 source：
 
 ```bash

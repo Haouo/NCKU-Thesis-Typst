@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  FONT_DIR: fonts
+  BUILD_DIR: build
+  TEMPLATE_MAIN: template/main.typ
+  RENDER_PPI: 144
+  PACKAGE_NAME:
+    sh: sed -n 's/^name = "\(.*\)"/\1/p' typst.toml
+  PACKAGE_VERSION:
+    sh: sed -n 's/^version = "\(.*\)"/\1/p' typst.toml
+  PACKAGE_ROOT: '{{.BUILD_DIR}}/typst-packages'
+  LOCAL_PACKAGE_DIR: '{{.PACKAGE_ROOT}}/preview/{{.PACKAGE_NAME}}/{{.PACKAGE_VERSION}}'
+  LOCAL_PDF: '{{.BUILD_DIR}}/main.pdf'
+  BASELINE_DIR: '{{.BUILD_DIR}}/visual-baseline'
+  CURRENT_DIR: '{{.BUILD_DIR}}/visual-current'
+  PROJECT_ARGS: '--root . --font-path "{{.FONT_DIR}}"'
+  LOCAL_ARGS: '{{.PROJECT_ARGS}} --package-path "{{.PACKAGE_ROOT}}"'
+
+tasks:
+  default:
+    cmds:
+      - task: compile-local
+
+  compile-local:
+    aliases: [all, compile]
+    desc: Compile the example against this checkout
+    deps: [prepare-local-package]
+    sources:
+      - '{{.LOCAL_PACKAGE_DIR}}/**/*'
+      - template/**/*
+      - exclude: template/main.pdf
+      - '{{.FONT_DIR}}/**/*'
+      - Taskfile.yml
+    generates:
+      - '{{.LOCAL_PDF}}'
+    cmds:
+      - typst compile {{.LOCAL_ARGS}} "{{.TEMPLATE_MAIN}}" "{{.LOCAL_PDF}}"
+
+  compile-preview:
+    desc: Compile the example against the published package
+    cmds:
+      - typst compile {{.PROJECT_ARGS}} "{{.TEMPLATE_MAIN}}"
+
+  watch:
+    desc: Watch the example against the staged local package
+    deps: [prepare-local-package]
+    cmds:
+      - typst watch {{.LOCAL_ARGS}} "{{.TEMPLATE_MAIN}}" "{{.LOCAL_PDF}}"
+
+  prepare-local-package:
+    desc: Stage this checkout under the example's @preview import
+    sources:
+      - lib.typ
+      - typst.toml
+      - thumbnail.png
+      - LICENSE
+      - README.md
+      - assets/**/*
+      - layouts/**/*
+      - pages/**/*
+      - utils/**/*
+      - Taskfile.yml
+    generates:
+      - '{{.LOCAL_PACKAGE_DIR}}/typst.toml'
+      - '{{.BUILD_DIR}}/package.stamp'
+    cmds:
+      - rm -rf "{{.LOCAL_PACKAGE_DIR}}"
+      - mkdir -p "{{.LOCAL_PACKAGE_DIR}}"
+      - cp -a assets layouts pages utils lib.typ typst.toml thumbnail.png LICENSE README.md "{{.LOCAL_PACKAGE_DIR}}/"
+      - touch "{{.BUILD_DIR}}/package.stamp"
+
+  format-check:
+    desc: Check Typst formatting with Typstyle
+    cmds:
+      - typstyle --check lib.typ layouts pages utils template
+
+  lint:
+    desc: Check package and example entry points with Tinymist
+    deps: [prepare-local-package]
+    cmds:
+      - tinymist lint {{.LOCAL_ARGS}} lib.typ
+      - tinymist lint {{.LOCAL_ARGS}} "{{.TEMPLATE_MAIN}}"
+
+  check:
+    desc: Check formatting, lint, and compile the local example
+    cmds:
+      - task: format-check
+      - task: lint
+      - task: compile-local
+
+  render-pages:
+    internal: true
+    deps: [compile-local]
+    cmds:
+      - rm -rf "{{.RENDER_DIR}}"
+      - mkdir -p "{{.RENDER_DIR}}/pages"
+      - cp "{{.LOCAL_PDF}}" "{{.RENDER_DIR}}/main.pdf"
+      - pdftoppm -png -r {{.RENDER_PPI}} "{{.RENDER_DIR}}/main.pdf" "{{.RENDER_DIR}}/pages/page"
+
+  render-baseline:
+    desc: Save a PDF and rendered pages as the visual baseline
+    cmds:
+      - task: render-pages
+        vars: { RENDER_DIR: '{{.BASELINE_DIR}}' }
+
+  render-current:
+    desc: Render the current PDF to page images
+    cmds:
+      - task: render-pages
+        vars: { RENDER_DIR: '{{.CURRENT_DIR}}' }
+
+  visual-check:
+    desc: Compare the current page images with the visual baseline
+    cmds:
+      - task: render-current
+      - tools/compare-rendered-pages.sh "{{.BASELINE_DIR}}/pages" "{{.CURRENT_DIR}}/pages"

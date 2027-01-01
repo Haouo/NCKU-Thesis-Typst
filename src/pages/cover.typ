@@ -13,10 +13,12 @@
   ),
   date: datetime.today().display(),
 ) = {
-  // set page margin
+  import "../style.typ": ncku-page, thesis-style
+  let style = thesis-style.cover
+
   set page(
     numbering: none,
-    margin: (top: 23mm, bottom: 30mm, left: 20mm, right: 20mm),
+    margin: ncku-page.cover-margin,
     background: image("../../assets/watermark-20160509_v2-a4.svg"),
   )
 
@@ -24,11 +26,11 @@
   align(
     top + center,
     stack(
-      text(size: 25pt)[National Cheng Kung University],
-      v(1cm),
-      text(size: 25pt)[#institute],
-      v(1cm),
-      text(size: 25pt)[
+      text(size: style.institution-size)[National Cheng Kung University],
+      v(style.institution-gap),
+      text(size: style.institution-size)[#institute],
+      v(style.institution-gap),
+      text(size: style.institution-size)[
         #if degree == "master" {
           [Master Thesis]
         } else {
@@ -42,9 +44,9 @@
   place(
     center + horizon,
     stack(
-      text(size: 17pt)[#title.zh-tw],
-      v(1.5em),
-      text(size: 17pt)[#title.en],
+      text(size: style.title-size)[#title.zh-tw],
+      v(style.bilingual-title-gap),
+      text(size: style.title-size)[#title.en],
     ),
   )
 
@@ -69,26 +71,26 @@
         grid(
           columns: (45%, 10%, 45%),
           align: (right, center, left),
-          text(size: 17pt)[學生],
-          text(size: 17pt)[:],
-          text(size: 17pt)[#student.zh-tw],
+          text(size: style.author-info-size)[學生],
+          text(size: style.author-info-size)[:],
+          text(size: style.author-info-size)[#student.zh-tw],
         ),
-        v(1cm),
+        v(style.student-advisor-gap),
         grid(
           columns: (45%, 10%, 45%),
           align: (right, center, left),
-          text(size: 17pt)[指導教授],
-          text(size: 17pt)[:],
-          text(size: 17pt)[#advisor.zh-tw],
+          text(size: style.author-info-size)[指導教授],
+          text(size: style.author-info-size)[:],
+          text(size: style.author-info-size)[#advisor.zh-tw],
         ),
-        if has_coadvisor { v(0.75cm) } else { none },
+        if has_coadvisor { v(style.advisor-coadvisor-gap) } else { none },
         if has_coadvisor {
           grid(
             columns: (45%, 10%, 45%),
             align: (right, center, left),
-            text(size: 17pt)[共同指導教授],
-            text(size: 17pt)[:],
-            text(size: 17pt)[#coadvisor_zh-tw.join("\n")],
+            text(size: style.author-info-size)[共同指導教授],
+            text(size: style.author-info-size)[:],
+            text(size: style.author-info-size)[#coadvisor_zh-tw.join("\n")],
           )
         } else { none },
       ),
@@ -97,35 +99,35 @@
         grid(
           columns: (35%, 10%, 55%),
           align: (right, center, left),
-          text(size: 17pt)[Student],
-          text(size: 17pt)[:],
-          text(size: 17pt)[#student.en],
+          text(size: style.author-info-size)[Student],
+          text(size: style.author-info-size)[:],
+          text(size: style.author-info-size)[#student.en],
         ),
-        v(1cm),
+        v(style.student-advisor-gap),
         grid(
           columns: (35%, 10%, 55%),
           align: (right, center, left),
-          text(size: 17pt)[Advisor],
-          text(size: 17pt)[:],
-          text(size: 17pt)[#advisor.en],
+          text(size: style.author-info-size)[Advisor],
+          text(size: style.author-info-size)[:],
+          text(size: style.author-info-size)[#advisor.en],
         ),
-        if has_coadvisor { v(0.75cm) } else { none },
+        if has_coadvisor { v(style.advisor-coadvisor-gap) } else { none },
         if has_coadvisor {
           grid(
             columns: (35%, 10%, 55%),
             align: (right, center, left),
-            text(size: 17pt)[Co-Advisor],
-            text(size: 17pt)[:],
-            text(size: 17pt)[#coadvisor_en.join("\n")],
+            text(size: style.author-info-size)[Co-Advisor],
+            text(size: style.author-info-size)[:],
+            text(size: style.author-info-size)[#coadvisor_en.join("\n")],
           )
         } else { none },
       ),
     )
     // intentionally left vertical space
-    #v(5em)
+    #v(style.date-above)
     // date (already resolved by normalize-metadata; the parameter default
     // covers standalone usage)
-    #text(size: 17pt)[#date]
+    #text(size: style.date-size)[#date]
   ]
 
   // ensure page-break

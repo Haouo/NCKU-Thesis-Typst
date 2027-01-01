@@ -7,13 +7,16 @@
   keywords: (),
   doc,
 ) = {
+  import "../style.typ": thesis-style
+  let style = thesis-style.extended-abstract
+
   // show thesis/dissertation title
-  set text(size: 14pt)
+  set text(size: style.title-size)
   set align(center)
   strong(title-en)
   v(0.15cm)
   // student and advisor names
-  set text(size: 12pt)
+  set text(size: style.text-size)
   student-en
   linebreak()
   advisor-en
@@ -25,7 +28,7 @@
   [= 英文延伸摘要 <invisible>]
   set heading(outlined: false)
   show heading.where(level: 1): it => {
-    set text(12pt)
+    set text(size: style.summary-heading-size)
     set align(center)
     smallcaps(it)
     v(0.5em)

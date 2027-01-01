@@ -55,6 +55,8 @@
     message: "mode must be either \"mainmatter\" or \"appendix\"",
   )
 
+  import "../style.typ": ncku-page, thesis-style
+
   let is-appendix = mode == "appendix"
   let prefix = if is-appendix { "Appendix" } else { "Chapter" }
 
@@ -64,15 +66,15 @@
   // Although we use custom headers and footers to display the page numbers in
   // the body part, this is still required to show arabic numerals in outlines.
   set page(
-    margin: (top: 23mm, bottom: 35mm, left: 30mm, right: 25mm),
+    margin: ncku-page.inner-margin,
     numbering: "1",
     header: body-page-header(prefix: prefix),
     footer: body-page-footer(),
   )
 
   set par(
-    leading: 1.2em,
-    first-line-indent: 1em,
+    leading: thesis-style.prose.leading,
+    first-line-indent: thesis-style.prose.first-line-indent,
     linebreaks: "optimized",
   )
 
@@ -83,18 +85,18 @@
     set par(justify: false)
 
     if it.level > 1 {
-      set text(size: 14pt)
-      set block(above: 0.75cm, below: 1em)
+      set text(size: thesis-style.section.title-size)
+      set block(above: thesis-style.section.above, below: thesis-style.section.below)
       it
     } else {
       pagebreak(weak: true)
 
       if it.numbering == none {
-        set text(size: 24pt)
-        block(width: 100%, below: 1em)[#it.body]
+        set text(size: thesis-style.chapter.unnumbered-title-size)
+        block(width: 100%, below: thesis-style.chapter.unnumbered-title-below)[#it.body]
       } else {
-        set text(size: 21pt)
-        align(center, block(width: 100%, below: 1.2cm)[
+        set text(size: thesis-style.chapter.title-size)
+        align(center, block(width: 100%, below: thesis-style.chapter.title-below)[
           #prefix #counter(heading).display(it.numbering, at: it.location())
           #linebreak()
           #it.body

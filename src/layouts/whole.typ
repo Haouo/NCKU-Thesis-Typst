@@ -11,8 +11,8 @@
    * @param doc: contents of the following documents which the show rule apply to
    */
 
-  // apply the the whole thesis/dissertation
-  set page(paper: "a4")
+  import "../style.typ": ncku-page
+  set page(paper: ncku-page.paper)
 
   // set the fonts of whole document
   set text(

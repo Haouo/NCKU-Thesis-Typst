@@ -1,11 +1,13 @@
 #let make-abstract-en(keywords: (), it) = [
-  #set text(12pt)
+  #import "../style.typ": thesis-style
+
+  #set text(size: thesis-style.frontmatter.text-size)
   #set par(
-    leading: 1.2em,
-    first-line-indent: 1em,
+    leading: thesis-style.prose.leading,
+    first-line-indent: thesis-style.prose.first-line-indent,
     linebreaks: "optimized",
   )
-  #show heading.where(level: 1): set text(21pt)
+  #show heading.where(level: 1): set text(size: thesis-style.frontmatter.title-size)
 
   #align(center)[
     #heading(
@@ -15,35 +17,37 @@
     )[Abstract]]
 
 
-  #v(0.5cm)
+  #v(thesis-style.abstract.title-below)
 
-  #h(1em) // first-line-indent for first par.
+  #h(thesis-style.prose.first-line-indent) // first-line-indent for first par.
   #it
 
-  #v(0.5cm)
-  #h(-1em)
+  #v(thesis-style.abstract.keywords-above)
+  #h(-thesis-style.prose.first-line-indent)
   Keywords: #keywords.join(", ")
 
   #pagebreak()
 ]
 
 #let make-abstract-zh-tw(keywords: (), it) = [
-  #set text(size: 12pt)
+  #import "../style.typ": thesis-style
+
+  #set text(size: thesis-style.frontmatter.text-size)
   #set par(
-    leading: 1.2em,
-    first-line-indent: 1em,
+    leading: thesis-style.prose.leading,
+    first-line-indent: thesis-style.prose.first-line-indent,
     linebreaks: "optimized",
   )
-  #show heading.where(level: 1): set text(size: 21pt)
+  #show heading.where(level: 1): set text(size: thesis-style.frontmatter.title-size)
 
   #align(center)[#heading(level: 1, numbering: none, outlined: true)[摘要]]
 
-  #v(0.5cm)
-  #h(1em) // first-line-indent for first par.
+  #v(thesis-style.abstract.title-below)
+  #h(thesis-style.prose.first-line-indent) // first-line-indent for first par.
   #it
 
-  #v(0.5cm)
-  #h(-1em)
+  #v(thesis-style.abstract.keywords-above)
+  #h(-thesis-style.prose.first-line-indent)
   關鍵字：#keywords.join("、")
 
   #pagebreak()

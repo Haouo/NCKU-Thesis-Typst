@@ -1,9 +1,11 @@
 #let make-ref(ref) = {
+  import "../style.typ": thesis-style
+
   show heading.where(level: 1): it => {
     set align(center)
-    set text(size: 21pt)
+    set text(size: thesis-style.references.title-size)
     it
-    v(1cm)
+    v(thesis-style.references.title-below)
   }
   ref
   pagebreak(weak: true)

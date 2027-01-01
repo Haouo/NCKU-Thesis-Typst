@@ -1,18 +1,17 @@
 #let make-outline() = {
-  // text size except for outline title
-  set text(size: 12pt)
+  import "../style.typ": thesis-style
 
-  // set leading of outline (spaceing between lines)
-  set par(leading: 1.2em)
+  set text(size: thesis-style.frontmatter.text-size)
+  set par(leading: thesis-style.outline.entry-leading)
 
   // outline heading style
   show outline: it => {
     // change the title style of outline
     show heading: it => {
-      set text(size: 21pt)
+      set text(size: thesis-style.frontmatter.title-size)
       set align(center)
       it
-      v(0.8cm)
+      v(thesis-style.outline.title-below)
     }
     set heading(outlined: true)
     it

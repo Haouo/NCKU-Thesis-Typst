@@ -1,5 +1,5 @@
 ROOT_DIR = .
-FONT_DIR = fonts
+FONT_DIR = assets/fonts
 BUILD_DIR = build
 TEMPLATE_MAIN = template/main.typ
 RENDER_PPI = 144
@@ -16,7 +16,8 @@ CURRENT_PAGES_DIR = $(CURRENT_DIR)/pages
 
 # source files used as prerequisites so unchanged builds are skipped
 PACKAGE_FILES = lib.typ typst.toml thumbnail.png LICENSE README.md
-PACKAGE_SRC := $(PACKAGE_FILES) $(shell find assets layouts pages utils -type f)
+# Bundled fonts are loaded separately; their filenames contain spaces.
+PACKAGE_SRC := $(PACKAGE_FILES) $(shell find assets src -type f ! -path 'assets/fonts/*')
 TEMPLATE_SRC := $(shell find template -type f)
 PACKAGE_STAMP = $(BUILD_DIR)/package.stamp
 
@@ -36,7 +37,7 @@ watch: prepare-local-package
 $(PACKAGE_STAMP): $(PACKAGE_SRC)
 	rm -rf $(LOCAL_PACKAGE_DIR)
 	mkdir -p $(LOCAL_PACKAGE_DIR)
-	cp -a assets layouts pages utils $(PACKAGE_FILES) $(LOCAL_PACKAGE_DIR)/
+	cp -a assets src $(PACKAGE_FILES) $(LOCAL_PACKAGE_DIR)/
 	touch $(PACKAGE_STAMP)
 
 prepare-local-package: $(PACKAGE_STAMP)

@@ -3,7 +3,7 @@
 version: '3'
 
 vars:
-  FONT_DIR: fonts
+  FONT_DIR: assets/fonts
   BUILD_DIR: build
   TEMPLATE_MAIN: template/main.typ
   RENDER_PPI: 144
@@ -65,9 +65,7 @@ tasks:
       - LICENSE
       - README.md
       - assets/**/*
-      - layouts/**/*
-      - pages/**/*
-      - utils/**/*
+      - src/**/*
       - Taskfile.yml
     generates:
       - '{{.LOCAL_PACKAGE_DIR}}/typst.toml'
@@ -75,13 +73,13 @@ tasks:
     cmds:
       - rm -rf "{{.LOCAL_PACKAGE_DIR}}"
       - mkdir -p "{{.LOCAL_PACKAGE_DIR}}"
-      - cp -a assets layouts pages utils lib.typ typst.toml thumbnail.png LICENSE README.md "{{.LOCAL_PACKAGE_DIR}}/"
+      - cp -a assets src lib.typ typst.toml thumbnail.png LICENSE README.md "{{.LOCAL_PACKAGE_DIR}}/"
       - touch "{{.BUILD_DIR}}/package.stamp"
 
   format-check:
     desc: Check Typst formatting with Typstyle
     cmds:
-      - typstyle --check lib.typ layouts pages utils template
+      - typstyle --check lib.typ src template
 
   lint:
     desc: Check package and example entry points with Tinymist

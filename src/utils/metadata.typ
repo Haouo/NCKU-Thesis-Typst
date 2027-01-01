@@ -1,16 +1,16 @@
-#let validate-degree(degree) = {
+#let _validate-degree(degree) = {
   assert(
     degree == "master" or degree == "doctor",
-    message: "degree must be either \"master\" or \"doctor\"",
+    message: "The degree must be either \"master\" or \"doctor\"",
   )
 
   degree
 }
 
-#let validate-main-lang(main-lang) = {
+#let _validate-main-lang(main-lang) = {
   assert(
     main-lang == "en" or main-lang == "zh-tw",
-    message: "main-lang must be either \"en\" or \"zh-tw\"",
+    message: "\"main-lang\" must be either \"en\" or \"zh-tw\"",
   )
 
   main-lang
@@ -44,13 +44,13 @@
   )
 
   (
-    degree: validate-degree(metadata.at("degree", default: none)),
+    degree: _validate-degree(metadata.at("degree", default: none)),
     institute: institute,
     title: title,
     student: student,
     advisor: advisor,
     coadvisor: coadvisor,
-    main-lang: validate-main-lang(metadata.at("main-lang", default: none)),
+    main-lang: _validate-main-lang(metadata.at("main-lang", default: none)),
     // default to today's date when not provided
     date: if date == none { datetime.today().display() } else { date },
   )

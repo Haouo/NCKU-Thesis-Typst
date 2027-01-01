@@ -17,7 +17,7 @@
   set page(
     numbering: none,
     margin: (top: 23mm, bottom: 30mm, left: 20mm, right: 20mm),
-    background: image("../assets/watermark-20160509_v2-a4.svg"),
+    background: image("../../assets/watermark-20160509_v2-a4.svg"),
   )
 
   // top of the cover

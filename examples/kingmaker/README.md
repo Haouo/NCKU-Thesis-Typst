@@ -7,7 +7,7 @@ This example re-typesets an undergraduate thesis using the NCKU template from th
 From the repository root, run `task compile-kingmaker`. The output is `build/kingmaker.pdf`. Without Task, run `mkdir -p build` and then:
 
 ```sh
-typst compile --root . --font-path fonts examples/kingmaker/main.typ build/kingmaker.pdf
+typst compile --root . --font-path assets/fonts examples/kingmaker/main.typ build/kingmaker.pdf
 ```
 
 For Typst Web, preserve the repository directory structure when uploading: the entry point `examples/kingmaker/main.typ` imports the root `lib.typ`, not the published `@preview/ncku-later` package. Select that file for preview/export and ensure Times New Roman and TW-MOE-Std-Kai are available, uploading project fonts you are permitted to use if needed. The example uses public Typst Universe dependencies (Theorion and Fletcher); it does not need a Git submodule. The PDF has been tested with Typst CLI, not Typst Web.

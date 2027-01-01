@@ -1,14 +1,14 @@
-#import "layouts/whole.typ": whole
-#import "layouts/mainmatter-or-appendix.typ": mainmatter-or-appendix
-#import "layouts/extended-abstract-en.typ": extended-abstract-en
-#import "pages/cover.typ": *
-// #import "pages/approved-by.typ": *
-#import "pages/abstract.typ": *
-#import "pages/acknowledge.typ": make-acknowledge-en, make-acknowledge-zh-tw
-#import "pages/outline.typ": make-outline
-#import "pages/ref.typ": make-ref
-#import "utils/page-numb.typ": begin-of-arabic-page-num, begin-of-roman-page-num
-#import "utils/metadata.typ": normalize-metadata
+#import "src/layouts/whole.typ": whole
+#import "src/layouts/mainmatter-or-appendix.typ": mainmatter-or-appendix
+#import "src/layouts/extended-abstract-en.typ": extended-abstract-en
+#import "src/pages/cover.typ": *
+// #import "src/pages/approved-by.typ": *
+#import "src/pages/abstract.typ": *
+#import "src/pages/acknowledge.typ": make-acknowledge-en, make-acknowledge-zh-tw
+#import "src/pages/outline.typ": make-outline
+#import "src/pages/ref.typ": make-ref
+#import "src/utils/page-numb.typ": begin-of-arabic-page-num, begin-of-roman-page-num
+#import "src/utils/metadata.typ": normalize-metadata
 
 #let thesis(
   metadata: (:),
@@ -92,7 +92,7 @@
     ]
 
     #if references != none {
-      make-ref(ref: references)
+      make-ref(references)
     }
 
     #if appendix != none {

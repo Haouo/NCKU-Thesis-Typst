@@ -1,4 +1,4 @@
-#let make-ref(ref: none) = {
+#let make-ref(ref) = {
   show heading.where(level: 1): it => {
     set align(center)
     set text(size: 21pt)
@@ -6,5 +6,5 @@
     v(1cm)
   }
   ref
-  pagebreak()
+  pagebreak(weak: true)
 }

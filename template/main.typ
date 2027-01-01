@@ -12,9 +12,9 @@
       zh-tw: "以 Typst 撰寫之國立成功大學碩博士論文模板論文模板",
     ),
     student: (en: "Chun-Hao Chang", zh-tw: "張峻豪"),
-    advisor: (en: "Dr. Chia-Chi Tsai", zh-tw: "蔡家齊 博士"),
+    advisor: (en: "Dr. Placeholder", zh-tw: "某某某 博士"),
     coadvisor: (
-      (en: "Dr. Ha-Ha Lin", zh-tw: "林哈哈 博士"),
+      (en: "Dr. Placeholder", zh-tw: "某某某 博士"),
     ),
     main-lang: "en",
   ),
